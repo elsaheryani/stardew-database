@@ -25,7 +25,7 @@ select,input,button{font:inherit}.select{padding:12px;border:1px solid #ccd8c8;b
 footer{max-width:1050px;margin:18px auto 30px;padding:0 16px;color:var(--muted);font-size:12px;line-height:1.6}
 .modal{display:none;position:fixed;inset:0;background:#14231999;z-index:5;padding:20px;align-items:center;justify-content:center}.modal.show{display:flex}
 .dialog{background:var(--paper);border-radius:16px;padding:18px;width:min(100%,390px);box-shadow:0 12px 40px #0003}.dialog h2{font-size:19px;margin:0 0 4px}.dialog p{font-size:13px;color:var(--muted);margin:0 0 14px}.field{display:grid;gap:6px;margin:12px 0;font-size:13px;font-weight:600}.field input,.field select{padding:11px;border:1px solid #ccd8c8;border-radius:9px;width:100%;background:white}
-.preview{background:#edf3e5;padding:11px;border-radius:9px;font-family:ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere;margin:12px 0}.manualhelp{margin:12px 0;padding:12px;border:1px solid #d8c477;border-radius:10px;background:#fff8df;font-size:13px;line-height:1.5}.manualhelp textarea{width:100%;min-height:58px;margin-top:8px;padding:10px;border:1px solid #c9b56b;border-radius:8px;background:#fff;font:14px ui-monospace,monospace;color:#25352a;user-select:text;-webkit-user-select:text}
+.description{background:#f2f5ec;border:1px solid var(--line);border-radius:10px;padding:11px;margin:10px 0;font-size:13px;line-height:1.5}.description-title{font-weight:700;color:var(--green);margin-bottom:5px}.preview{background:#edf3e5;padding:11px;border-radius:9px;font-family:ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere;margin:12px 0}.manualhelp{margin:12px 0;padding:12px;border:1px solid #d8c477;border-radius:10px;background:#fff8df;font-size:13px;line-height:1.5}.manualhelp textarea{width:100%;min-height:58px;margin-top:8px;padding:10px;border:1px solid #c9b56b;border-radius:8px;background:#fff;font:14px ui-monospace,monospace;color:#25352a;user-select:text;-webkit-user-select:text}
 .actions{display:flex;gap:8px}.actions button{flex:1;padding:11px;border:0;border-radius:9px;font-weight:700;cursor:pointer}.cancel{background:#e8eee2;color:var(--ink)}.confirm{background:var(--green);color:white}
 @media(max-width:560px){.controls{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.item{padding:9px}.copy{padding:10px}.panel{padding:11px}}
 </style></head><body>
@@ -38,7 +38,7 @@ footer{max-width:1050px;margin:18px auto 30px;padding:0 16px;color:var(--muted);
 <div class="grid" id="results"></div>
 </main>
 <footer>Database item vanilla Stardew Valley 1.6.15. Semua data dan gambar item tertanam di file ini, sehingga pencarian tetap berfungsi tanpa internet. Untuk menyalin command, buka file ini di browser (disarankan Chrome), lalu tekan tombol COPY.</footer>
-<div class="modal" id="modal"><div class="dialog"><h2 id="modalname">Nama item</h2><p id="modalid"></p>
+<div class="modal" id="modal"><div class="dialog"><h2 id="modalname">Nama item</h2><p id="modalid"></p><section class="description"><div class="description-title">Keterangan item</div><div id="itemdescription"></div></section>
 <label class="field">Jumlah <input id="qty" type="number" min="1" max="999" value="1"></label>
 <label class="field">Kualitas <select id="quality"><option value="0">Normal (0)</option><option value="1">Silver (1)</option><option value="2">Gold (2)</option><option value="4">Iridium (4)</option></select></label>
 <div class="preview" id="preview"></div>
@@ -51,6 +51,114 @@ const $=s=>document.querySelector(s);
 const categories=[...new Map(ITEMS.map(x=>[x.c,x.cn])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
 for(const [id,name] of categories){const o=document.createElement('option');o.value=id;o.textContent=name;$('#cat').append(o)}
 $('#total').textContent=ITEMS.length.toLocaleString('id-ID')+' item';
+const ITEM_DESCRIPTIONS = {
+"Trap Bobber":"Tackle pancing yang membuat progress bar ikan berkurang lebih lambat saat ikan berada di luar bar. Membantu menangkap ikan yang bergerak sulit.",
+"Cork Bobber":"Tackle yang memperbesar ukuran fishing bar, sehingga ikan lebih mudah dijaga tetap berada di dalam bar.",
+"Spinner":"Tackle yang membuat ikan lebih sering tertarik pada kail.",
+"Lead Bobber":"Tackle yang mengurangi pantulan fishing bar saat menyentuh bagian bawah meter.",
+"Treasure Hunter":"Tackle yang meningkatkan peluang menemukan peti harta karun saat memancing dan membantu menjaga progress saat mengambil peti.",
+"Barbed Hook":"Tackle yang membantu fishing bar mengikuti gerakan ikan, terutama ikan yang bergerak lebih lambat.",
+"Magnet":"Umpan yang meningkatkan peluang menemukan harta karun saat memancing.",
+"Wild Bait":"Umpan khusus yang memberi peluang menangkap dua ikan sekaligus.",
+"Magic Bait":"Umpan yang memungkinkan ikan dari musim, waktu, dan cuaca apa pun muncul di lokasi memancing yang sesuai.",
+"Deluxe Bait":"Umpan yang memperbesar fishing bar dan mengurangi waktu menunggu gigitan ikan.",
+"Crab Pot":"Perangkap yang dipasang di air untuk menangkap kepiting, lobster, udang, dan hewan air lainnya. Perlu umpan, kecuali memakai profesi tertentu.",
+"Prismatic Shard":"Mineral sangat langka. Dapat digunakan untuk memperoleh Galaxy Sword di lokasi khusus, menyumbang ke museum, atau sebagai hadiah yang disukai hampir semua penduduk.",
+"Ancient Seed":"Artefak yang dapat disumbangkan ke museum. Setelah mendapat resepnya, artefak ini dapat diubah menjadi Ancient Seeds untuk ditanam.",
+"Stardrop":"Buah ajaib yang meningkatkan energi maksimum karakter secara permanen.",
+"Battery Pack":"Bahan kerajinan yang diperoleh dari Lightning Rod saat badai. Digunakan dalam beberapa resep crafting dan bundle.",
+"Hardwood":"Kayu kuat yang dibutuhkan untuk bangunan dan resep crafting tertentu.",
+"Coal":"Bahan bakar untuk Furnace dan bahan crafting berbagai resep.",
+"Stone":"Bahan dasar untuk membuat bangunan, jalan, dan berbagai resep crafting.",
+"Wood":"Bahan dasar untuk membuat peti, bangunan, jalan, dan berbagai resep crafting.",
+"Fiber":"Bahan alami yang digunakan dalam beberapa resep crafting.",
+"Clay":"Bahan crafting yang digunakan untuk membuat pot dan bangunan tertentu.",
+"Stone": "Bahan dasar untuk membuat bangunan, jalan, dan berbagai resep crafting.",
+"Coffee":"Minuman yang meningkatkan kecepatan gerak untuk sementara waktu.",
+"Triple Shot Espresso":"Minuman yang meningkatkan kecepatan gerak lebih lama daripada Coffee.",
+"Spicy Eel":"Makanan yang memberi bonus Luck dan Speed untuk sementara.",
+"Lucky Lunch":"Makanan yang meningkatkan Luck untuk sementara.",
+"Seafoam Pudding":"Makanan yang meningkatkan Fishing untuk sementara; sangat berguna saat menangkap ikan sulit.",
+"Dish O' The Sea":"Makanan yang meningkatkan Fishing untuk sementara.",
+"Pumpkin Soup":"Makanan yang memberi bonus Defense dan Luck untuk sementara.",
+"Life Elixir":"Ramuan yang memulihkan kesehatan hingga penuh.",
+"Oil of Garlic":"Ramuan yang membuat monster lemah lebih jarang muncul dan mencegah monster lemah mendekat untuk sementara.",
+"Fairy Dust":"Bahan khusus yang dapat mempercepat proses mesin tertentu satu tahap.",
+"Tree Fertilizer":"Pupuk yang mempercepat pertumbuhan pohon liar.",
+"Deluxe Speed-Gro":"Pupuk yang mempercepat pertumbuhan tanaman.",
+"Hyper Speed-Gro":"Pupuk tingkat tinggi yang sangat mempercepat pertumbuhan tanaman.",
+"Quality Fertilizer":"Pupuk yang meningkatkan peluang hasil panen berkualitas lebih tinggi.",
+"Basic Fertilizer":"Pupuk yang sedikit meningkatkan peluang hasil panen berkualitas lebih tinggi.",
+"Retaining Soil":"Pupuk tanah yang memberi peluang tanah tetap basah keesokan harinya.",
+"Deluxe Retaining Soil":"Pupuk yang menjaga tanah tetap basah setiap malam.",
+"Scarecrow":"Mencegah burung gagak memakan tanaman dalam area jangkauannya.",
+"Sprinkler":"Menyiram petak tanaman di sekitarnya secara otomatis setiap pagi.",
+"Quality Sprinkler":"Menyiram area 8 petak di sekelilingnya setiap pagi.",
+"Iridium Sprinkler":"Menyiram area luas di sekelilingnya setiap pagi.",
+"Bee House":"Menghasilkan Honey secara berkala. Jenis bunga di sekitar Bee House memengaruhi jenis dan harga madu.",
+"Keg":"Mengolah buah, sayuran, dan bahan tertentu menjadi minuman atau produk olahan.",
+"Preserves Jar":"Mengolah buah menjadi jelly dan sayuran menjadi pickles.",
+"Cheese Press":"Mengolah Milk menjadi Cheese dan Large Milk menjadi Gold Cheese.",
+"Mayonnaise Machine":"Mengolah telur menjadi Mayonnaise.",
+"Oil Maker":"Mengolah bahan tertentu menjadi minyak, termasuk Truffle menjadi Truffle Oil.",
+"Furnace":"Melebur bijih menjadi metal bar menggunakan Coal sebagai bahan bakar.",
+"Recycling Machine":"Mengolah sampah hasil memancing menjadi bahan berguna.",
+"Seed Maker":"Mengubah hasil panen menjadi bibit tanaman, dengan hasil yang bervariasi.",
+"Crystalarium":"Menggandakan mineral atau permata yang dimasukkan ke dalamnya.",
+"Tapper":"Mengambil getah atau produk dari pohon secara berkala.",
+"Heavy Tapper":"Tapper yang menghasilkan produk pohon lebih cepat daripada Tapper biasa.",
+"Lightning Rod":"Mengubah sambaran petir saat badai menjadi Battery Pack.",
+"Slime Hutch":"Bangunan untuk memelihara Slime dan menghasilkan Slime Ball.",
+"Junimo Hut":"Junimo akan memanen tanaman di area jangkauannya.",
+"Auto-Petter":"Meningkatkan friendship hewan secara otomatis di dalam bangunan hewan.",
+"Auto-Grabber":"Mengumpulkan produk hewan secara otomatis dari bangunan hewan.",
+"Chest":"Tempat penyimpanan barang.",
+"Big Chest":"Peti penyimpanan dengan kapasitas lebih besar daripada Chest biasa.",
+"Mini-Shipping Bin":"Tempat menjual barang langsung dari farm; hasil penjualan diterima keesokan hari.",
+"Shipping Bin":"Tempat memasukkan barang untuk dijual dan menerima hasil penjualan keesokan hari.",
+"Bomb":"Bahan peledak yang menghancurkan batu dan benda di sekitar titik ledakan.",
+"Mega Bomb":"Bahan peledak dengan radius ledakan lebih besar.",
+"Cherry Bomb":"Bahan peledak kecil untuk menghancurkan batu dan benda di sekitarnya.",
+"Staircase":"Membuat tangga untuk turun satu lantai di Mines atau Skull Cavern.",
+"Farm Warp Totem":"Memindahkan pemain langsung ke Farm.",
+"Mountain Warp Totem":"Memindahkan pemain langsung ke area Mountain.",
+"Beach Warp Totem":"Memindahkan pemain langsung ke Beach.",
+"Desert Warp Totem":"Memindahkan pemain langsung ke Desert.",
+"Return Scepter":"Memindahkan pemain langsung ke Farm dari hampir semua lokasi luar ruangan.",
+"Galaxy Sword":"Pedang kuat yang diperoleh dengan membawa Prismatic Shard ke lokasi khusus di Desert.",
+"Infinite Blade":"Pedang kuat hasil peningkatan senjata tertentu di Forge.",
+"Slingshot":"Senjata jarak jauh yang menembakkan amunisi.",
+"Golden Scythe":"Sabit khusus dengan jangkauan dan efektivitas lebih baik daripada sabit biasa.",
+"Milk":"Produk hewan yang dapat diminum atau diolah menjadi Cheese.",
+"Large Milk":"Produk sapi berkualitas/ukuran besar yang dapat diolah menjadi Cheese berkualitas lebih tinggi.",
+"Egg":"Produk ayam yang dapat dimasak atau diolah menjadi Mayonnaise.",
+"Large Egg":"Telur besar yang dapat diolah menjadi Mayonnaise berkualitas lebih tinggi.",
+"Truffle":"Jamur langka yang ditemukan oleh Pig di luar ruangan. Dapat dijual atau diolah menjadi Truffle Oil.",
+"Truffle Oil":"Produk artisan bernilai tinggi yang dibuat dari Truffle menggunakan Oil Maker.",
+"Ancient Fruit":"Buah langka dari Ancient Fruit plant yang dapat dijual atau diolah menjadi wine dan jelly.",
+"Starfruit":"Buah musim panas bernilai tinggi yang juga dapat diolah menjadi wine.",
+"Sweet Gem Berry":"Buah sangat langka dari Rare Seed. Bukan hadiah universal dan tidak dapat diproses menjadi wine atau jelly.",
+"Void Egg":"Telur khusus yang dapat ditetaskan menjadi Void Chicken atau diolah menjadi Void Mayonnaise.",
+"Dinosaur Egg":"Telur langka yang dapat ditetaskan menjadi Dinosaur atau diolah menjadi Dinosaur Mayonnaise.",
+"Golden Pumpkin":"Benda langka bernilai tinggi yang dapat dijual atau diberikan sebagai hadiah.",
+"Rabbit's Foot":"Produk hewan langka yang disukai hampir semua penduduk dan digunakan dalam beberapa interaksi/quest.",
+"Battery Pack":"Bahan crafting untuk resep dan beberapa kebutuhan quest."
+};
+const CATEGORY_DESCRIPTIONS = {
+objects:"Item ini termasuk kategori Objects. Kegunaannya bergantung pada jenis item: dapat dikonsumsi, dijual, diberikan sebagai hadiah, diproses, atau digunakan dalam crafting. Periksa keterangan khusus jika tersedia.",
+weapons:"Senjata untuk menghadapi monster. Statistik seperti damage, kecepatan, dan efek khusus menentukan kegunaannya.",
+boots:"Perlengkapan kaki yang memberikan bonus pertahanan atau kekebalan saat dipakai.",
+hats:"Aksesori kosmetik yang dipakai pada slot topi.",
+tools:"Peralatan untuk melakukan aktivitas seperti bertani, memancing, menambang, atau mengumpulkan sumber daya.",
+bigcraftables:"Benda besar yang dapat ditempatkan di farm atau bangunan. Banyak yang berfungsi sebagai mesin, dekorasi, atau fasilitas.",
+furniture:"Perabot untuk menghias rumah atau bangunan. Sebagian dapat ditempatkan atau dipindahkan sesuai tata ruang.",
+wallpaper:"Dekorasi untuk mengubah tampilan dinding interior rumah atau bangunan.",
+flooring:"Dekorasi untuk mengubah tampilan lantai interior.",
+shirts:"Pakaian bagian atas yang dapat dikenakan.",
+pants:"Pakaian bagian bawah yang dapat dikenakan.",
+trinkets:"Aksesori khusus yang memberikan efek atau kemampuan tambahan ketika dipasang.",
+rings:"Cincin yang memberikan bonus saat dikenakan."
+};
 let current=null;
 const makeCommand=()=>current?`/item ${current.p}${current.id} ${Math.min(999,Math.max(1,Number($('#qty').value)||1))} ${$('#quality').value}`:'';
 function render(){
@@ -66,7 +174,7 @@ function render(){
  const btn=document.createElement('button');btn.className='copy';btn.textContent='COPY';btn.addEventListener('click',()=>openModal(x));card.append(thumb,info,btn);frag.append(card)}
  root.append(frag);
 }
-function openModal(x){current=x;$('#modalname').textContent=x.n;$('#modalid').textContent=`ID: ${x.p}${x.id} · ${x.cn}`;$('#qty').value=1;$('#quality').value=0;updatePreview();$('#modal').classList.add('show')}
+function openModal(x){current=x;$('#modalname').textContent=x.n;$('#modalid').textContent=`ID: ${x.p}${x.id} · ${x.cn}`;$('#itemdescription').textContent=ITEM_DESCRIPTIONS[x.n]||CATEGORY_DESCRIPTIONS[x.c]||'Keterangan khusus item ini belum tersedia. Informasi nama, kategori, dan command spawn tetap dapat digunakan.';$('#qty').value=1;$('#quality').value=0;updatePreview();$('#modal').classList.add('show')}
 function updatePreview(){$('#preview').textContent=makeCommand()}
 async function copyCommand(){
  const value=makeCommand();
