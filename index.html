@@ -38,7 +38,7 @@ footer{max-width:1050px;margin:18px auto 30px;padding:0 16px;color:var(--muted);
 <div class="grid" id="results"></div>
 </main>
 <footer>Database item vanilla Stardew Valley 1.6.15. Semua data dan gambar item tertanam di file ini, sehingga pencarian tetap berfungsi tanpa internet. Untuk menyalin command, buka file ini di browser (disarankan Chrome), lalu tekan tombol COPY.</footer>
-<div class="modal" id="modal"><div class="dialog"><h2 id="modalname">Nama item</h2><p id="modalid"></p><section class="description"><div class="description-title">Keterangan item</div><div id="itemdescription"></div></section>
+<div class="modal" id="modal"><div class="dialog"><h2 id="modalname">Nama item</h2><p id="modalid"></p>
 <label class="field">Jumlah <input id="qty" type="number" min="1" max="999" value="1"></label>
 <label class="field">Kualitas <select id="quality"><option value="0">Normal (0)</option><option value="1">Silver (1)</option><option value="2">Gold (2)</option><option value="4">Iridium (4)</option></select></label>
 <div class="preview" id="preview"></div>
@@ -174,7 +174,7 @@ function render(){
  const btn=document.createElement('button');btn.className='copy';btn.textContent='COPY';btn.addEventListener('click',()=>openModal(x));card.append(thumb,info,btn);frag.append(card)}
  root.append(frag);
 }
-function openModal(x){current=x;$('#modalname').textContent=x.n;$('#modalid').textContent=`ID: ${x.p}${x.id} · ${x.cn}`;$('#itemdescription').textContent=ITEM_DESCRIPTIONS[x.n]||CATEGORY_DESCRIPTIONS[x.c]||'Keterangan khusus item ini belum tersedia. Informasi nama, kategori, dan command spawn tetap dapat digunakan.';$('#qty').value=1;$('#quality').value=0;updatePreview();$('#modal').classList.add('show')}
+function openModal(x){current=x;$('#modalname').textContent=x.n;$('#modalid').textContent=`ID: ${x.p}${x.id} · ${x.cn}`;$('#qty').value=1;$('#quality').value=0;updatePreview();$('#modal').classList.add('show')}
 function updatePreview(){$('#preview').textContent=makeCommand()}
 async function copyCommand(){
  const value=makeCommand();
